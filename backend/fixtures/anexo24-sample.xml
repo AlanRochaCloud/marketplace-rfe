@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ReporteAnexo24>
+  <Encabezado>
+    <RFC>ABC123456789</RFC>
+    <Periodo>2026-01</Periodo>
+  </Encabezado>
+  <Inventarios>
+    <Partida>
+      <Fraccion>8542.31.01</Fraccion>
+      <Cantidad>120</Cantidad>
+      <Unidad>PZA</Unidad>
+      <Descripcion>Componentes electrónicos</Descripcion>
+    </Partida>
+    <Partida>
+      <Fraccion>5402.33.01</Fraccion>
+      <Cantidad>500</Cantidad>
+      <Unidad>KG</Unidad>
+    </Partida>
+  </Inventarios>
+</ReporteAnexo24>

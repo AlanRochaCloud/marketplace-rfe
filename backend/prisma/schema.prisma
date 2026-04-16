@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  IMPORTADOR
+  RFE
+  ADMIN
+}
+
+enum ContactoEstado {
+  PENDIENTE
+  ACEPTADO
+  RECHAZADO
+  COMPLETADO
+}
+
+model Usuario {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  password  String
+  nombre    String
+  rfc       String?
+  telefono  String?
+  role      UserRole  @default(IMPORTADOR)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  rfe                 RFE?
+  contactosEnviados   Contacto[] @relation("Enviado")
+  contactosRecibidos  Contacto[] @relation("Recibido")
+}
+
+model RFE {
+  id                    String   @id @default(cuid())
+  nombreComercial       String
+  rfc                   String   @unique
+  ubicacion             String
+  capacidadTotalM2      Float
+  capacidadDisponibleM2 Float    @default(0)
+  tieneCertificacion    Boolean  @default(false)
+  contacto              String
+  telefono              String
+  email                 String
+  usuarioId             String   @unique
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  usuario              Usuario           @relation(fields: [usuarioId], references: [id])
+  disponibilidades     Disponibilidad[]
+  contactosRecibidos   Contacto[]        @relation("Recibido")
+}
+
+model Disponibilidad {
+  id                       String   @id @default(cuid())
+  rfeId                    String
+  fraccionArancelaria      String
+  descripcion              String
+  cantidadDisponible       Float
+  unidadMedida             String
+  precioPorUnidadMXN       Float
+  estado                   String   @default("ACTIVE")
+  fechaActualizacion       DateTime @default(now())
+  ultimoReporteAnexo24Id   String?
+
+  rfe RFE @relation(fields: [rfeId], references: [id])
+}
+
+model Contacto {
+  id              String         @id @default(cuid())
+  importadorId    String
+  rfeId           String
+  estado          ContactoEstado @default(PENDIENTE)
+  mensaje         String?
+  comisionMXN     Float?         @default(0)
+  comisionPagada  Boolean        @default(false)
+  fechaContacto   DateTime       @default(now())
+  fechaCompletado DateTime?
+
+  importador Usuario @relation("Enviado", fields: [importadorId], references: [id])
+  rfe        RFE     @relation("Recibido", fields: [rfeId], references: [id])
+}
